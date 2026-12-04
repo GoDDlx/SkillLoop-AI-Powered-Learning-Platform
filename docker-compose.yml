@@ -1,0 +1,63 @@
+# =============================================================================
+#  SkillLoop — Docker Compose stack
+#    web : the Next.js production image (built from ./Dockerfile)
+#    db  : PostgreSQL 17 with a persistent named volume
+#
+#  Usage (from the project root):
+#    docker compose up --build        # build + start everything
+#    docker compose logs -f web       # follow app logs
+#    docker compose down              # stop (data is kept)
+#    docker compose down -v           # stop and DELETE the database volume
+#
+#  Override values with:  docker compose --env-file .env.docker up --build
+#  (copy .env.docker.example → .env.docker first)
+# =============================================================================
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: skillloop-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-skillloop}
+    ports:
+      # Host port 5433 → container 5432, so it never clashes with a local
+      # PostgreSQL install (which owns 5432 on your machine).
+      - "${DB_HOST_PORT:-5433}:5432"
+    volumes:
+      - skillloop-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-skillloop}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    container_name: skillloop-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy   # start only once Postgres accepts connections
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      # Inside the compose network the database hostname is the service name: db
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-skillloop}?schema=public"
+      # Phase 2+ — keep secrets out of the image, inject them here or via .env.docker
+      AUTH_SECRET: ${AUTH_SECRET:-dev-only-change-me-in-phase-2}
+      AUTH_URL: ${AUTH_URL:-http://localhost:3000}
+      AUTH_TRUST_HOST: "true"
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+volumes:
+  skillloop-db-data:
+    name: skillloop-db-data

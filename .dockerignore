@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------------------
+#  Files Docker should NOT send to the build context
+#  (smaller + faster builds, and secrets never end up in an image layer)
+# ---------------------------------------------------------------------------
+
+# dependencies & build output — rebuilt inside the image
+node_modules
+.next
+out
+dist
+build
+
+# version control
+.git
+.gitignore
+.gitattributes
+
+# secrets and local environment
+.env
+.env.local
+.env.*.local
+.env.production
+# (keep the template so the image can document expected variables)
+!.env.example
+!.env.docker.example
+
+# docker files themselves (not needed inside the image)
+Dockerfile
+Dockerfile.*
+docker-compose*.yml
+.dockerignore
+
+# editor / OS noise
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+*.log
+
+# docs & screenshots are not needed at runtime
+docs
+README.md
+*.md
+
+# tests / coverage
+coverage
+*.tsbuildinfo
+next-env.d.ts

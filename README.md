@@ -1,266 +1,290 @@
-# SkillLoop — AI-Powered Learning Platform
+# SkillLoop
 
-**BCA Final-Year Project** · Phase 1 (Foundation) — ✅ complete & tested
+> **AI-powered learning & collaboration platform** — turn a career goal into a week-by-week learning loop of courses, projects, AI mentorship and portfolio proof.
+>
+> BCA final-year project · Next.js 15 (App Router) · TypeScript · Tailwind CSS · PostgreSQL · Prisma
 
-SkillLoop is a modern learning platform where students get **AI-personalized
-learning roadmaps**, AI-generated quizzes, real-time study groups, project
-collaboration, gamification, and public portfolios — all in one purple SaaS-style
-web app.
-
-> This README documents **Phase 1**. Each future phase appends to it.
-
----
-
-## 1. Phase 1 — What is done and verified
-
-| Item | Status |
-|---|---|
-| Next.js 14 (App Router) + TypeScript project | ✅ `npm run build` passes |
-| Tailwind CSS purple SaaS design system (#7655E8 / #6040D5) | ✅ compiled |
-| Fully responsive landing page (8 sections, mobile hamburger nav) | ✅ rendered & served |
-| Reusable UI kit (`Button`, `Badge`, `SectionHeading`) | ✅ in `src/components/ui` |
-| PostgreSQL + Prisma setup with **complete 25-model schema** | ✅ `prisma validate` passes |
-| Prisma client singleton (`src/lib/prisma.ts`) | ✅ generated |
-| Health-check API `/api/health` (app + DB status) | ✅ returns JSON |
-| Environment variable strategy (`.env.example`) | ✅ documented below |
-| Git repository with initial commit | ✅ |
-
-**Verification performed:** `npm install` (clean), `npx prisma validate`,
-`npx prisma generate`, `npm run build` (TypeScript + type-check + static
-generation), production server smoke test of `/` and `/api/health`.
-
-The only thing that **cannot** be verified here is the actual database
-connection — that happens on your PC when you run
-`npx prisma migrate dev --name init` (Section 5).
+<p align="center">
+  <img src="docs/screenshots/01-desktop-hero.png" alt="SkillLoop landing page — desktop" width="100%" />
+</p>
 
 ---
 
-## 2. Technology stack (locked, stable versions)
+## Table of contents
 
-| Layer | Technology | Version | Why |
-|---|---|---|---|
-| Framework | Next.js (App Router) | `^14.2.5` | Stable, widely documented, perfect for a college project |
-| UI | React + TypeScript | `^18.3` / `^5.6` | Strict typing, catches bugs at compile time |
-| Styling | Tailwind CSS | `^3.4` | Utility-first; the whole design system lives in `tailwind.config.ts` |
-| Icons | Lucide React | `^0.441` | Lightweight, consistent icon set |
-| Database | PostgreSQL | 16 (local) | The relational engine behind every module |
-| ORM | Prisma | `^5.22` | Typed client, safe migrations |
-| Validation | Zod | `^3.23` | Used from Phase 2 for all API input validation |
-
-> `next-auth`, `bcryptjs`, `socket.io` are intentionally **not** installed yet —
-> they arrive in Phases 2, 5, and 6. We only add a dependency when the phase
-> that needs it starts (keeps the project lean and the install fast).
+1. [What SkillLoop does](#what-skillloop-does)
+2. [Status: what is actually built](#status-what-is-actually-built)
+3. [Tech stack](#tech-stack)
+4. [Quick start (Windows 11 · PowerShell)](#quick-start-windows-11--powershell)
+5. [Run with Docker](#run-with-docker)
+6. [Available scripts](#available-scripts)
+7. [Project structure](#project-structure)
+8. [Design system](#design-system)
+9. [Database](#database)
+10. [Documentation](#documentation)
+11. [Roadmap](#roadmap)
+12. [Author & licence](#author--licence)
 
 ---
 
-## 3. Required software (Windows 11)
+## What SkillLoop does
 
-Install once. Open **PowerShell as a normal user** and run:
+Most learning platforms give every student the same syllabus. SkillLoop asks five questions
+(current skills, career goal, level, daily study time, learning preferences) and generates a
+**personalised 8-week roadmap** — weekly goals, modules, recommended courses, practical
+assignments, project suggestions and milestones — then tracks progress against it.
+
+Around that loop the platform adds project-based courses, an **AI learning assistant** grounded in
+your enrolled lessons, quizzes, assignments with instructor feedback, **real-time study groups**,
+achievements/gamification, a **public portfolio** and learning analytics — for three roles
+(**Student**, **Instructor**, **Administrator**) with role-based access control.
+
+Example used throughout the build:
+
+| Input | Value |
+| --- | --- |
+| Current skill | Basic Python |
+| Career goal | Data Analyst |
+| Level | Beginner |
+| Daily time | 1 hour |
+| Preferences | Videos + hands-on practice |
+
+→ 8 weekly milestones: Python foundations → Pandas/NumPy → Data cleaning → EDA → Visualisation →
+SQL → Statistics & storytelling → Capstone + portfolio.
+
+---
+
+## Status: what is actually built
+
+Phase 1 is **complete and verified** (build, lint, type-check, runtime and interaction tests all
+pass). Nothing below claims to work unless it was executed.
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| **1** | Foundation, design system, landing page, PostgreSQL + Prisma, health API | ✅ **Complete** |
+| 2 | Authentication (Auth.js), roles, protected routes | ⏳ Next |
+| 3 | Student / Instructor / Admin dashboards | ⏳ Planned |
+| 4 | Course, lesson, enrollment & progress management | ⏳ Planned |
+| 5 | AI assistant, roadmap generation, quiz generator | ⏳ Planned |
+| 6 | Real-time chat (Socket.IO), study groups, notifications | ⏳ Planned |
+| 7 | Gamification, portfolio, analytics | ⏳ Planned |
+| 8 | Testing, deployment, project report | ⏳ Planned |
+
+**Implemented in Phase 1**
+
+- ✅ Responsive, production-quality landing page (10 sections, purple SaaS design)
+- ✅ Reusable design-system components (Button, Badge, Avatar, ProgressBar/Ring, SectionHeading, …)
+- ✅ Interactive AI-roadmap demo (8 week tabs, progress toggles), role tabs, FAQ accordion,
+      mobile navigation drawer with keyboard support, animated counters
+- ✅ Accessibility basics: skip link, focus-visible rings, ARIA tabs/accordion semantics,
+      `prefers-reduced-motion` support, logical heading order
+- ✅ Complete normalised Prisma schema (27 tables) + first migration applied to a real PostgreSQL
+- ✅ `GET /api/health` endpoint reporting live database connectivity (200 / 503)
+- ✅ SEO: metadata, Open Graph, `robots.txt`, `sitemap.xml`, favicon
+- ✅ Strict TypeScript, ESLint 11 flat config, production build verified
+
+**Not implemented yet (honest list)** — registration/login forms (`/login`, `/register` show a
+clearly-labelled Phase 2 placeholder), dashboards, real courses, AI calls, Socket.IO, file uploads.
+No fake data is persisted and no button pretends to do work it cannot do.
+
+---
+
+## Tech stack
+
+| Layer | Choice | Version |
+| --- | --- | --- |
+| Framework | Next.js (App Router, React Server Components) | 15.5.28 |
+| UI runtime | React | 19.1.1 |
+| Language | TypeScript (strict) | 5.8.3 |
+| Styling | Tailwind CSS + PostCSS + Autoprefixer | 3.4.19 |
+| Icons | lucide-react | 1.66.0 |
+| Database | PostgreSQL | 16 or 17 |
+| ORM | Prisma Client / Prisma Migrate | 6.19.3 |
+| Validation | Zod | 3.25.76 |
+| Class utils | clsx + tailwind-merge | 2.1.1 / 2.6.0 |
+| Linting | ESLint (flat config) + eslint-config-next | 9.24.0 / 15.5.28 |
+
+Planned for later phases (not installed yet): `next-auth@5` (Auth.js), `bcryptjs`, `socket.io`,
+`cloudinary`, `vitest`/`playwright`, an AI SDK/HTTP client.
+
+---
+
+## Quick start (Windows 11 · PowerShell)
+
+Requires **Node.js 20 LTS+**, **PostgreSQL 16/17** and **Git**.
 
 ```powershell
-# 1. Node.js 20 LTS (Next.js 14 requires Node >= 18.17)
+# 1. install the tooling (once)
 winget install OpenJS.NodeJS.LTS
-
-# 2. PostgreSQL 16
 winget install PostgreSQL.PostgreSQL.16
-
-# 3. Git
 winget install Git.Git
 
-# 4. Visual Studio Code
-winget install Microsoft.VisualStudioCode
-```
+# 2. open a NEW PowerShell window so PATH updates, then verify
+node -v ; npm -v ; psql --version
 
-**Close and reopen PowerShell** after installing, then verify:
-
-```powershell
-node -v        # v20.x.x
-npm -v         # 10.x
-psql --version # postgresql 16.x
-git --version  # git version 2.x
-```
-
-> ⚠️ If PowerShell refuses to run `npm` with *"running scripts is disabled"*:
-> ```powershell
-> Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-> ```
-> Answer `Y`. This is a standard Windows 11 safety prompt, not an error.
-
-### Create the database (one time)
-
-1. `Win + R` → type `C:\Program Files\PostgreSQL\16\bin\psql.exe` → Enter
-2. When asked for a password, type the **postgres superuser password** you set
-   during PostgreSQL installation (nothing shows while typing — that's normal).
-3. Inside `psql`:
-   ```sql
-   CREATE DATABASE skillloop;
-   \q
-   ```
-
----
-
-## 4. Project folder structure
-
-```
-skillloop/
-├── .env                     ← YOU create this (copied from .env.example)
-├── .env.example             ← template with comments
-├── .gitignore
-├── next.config.mjs
-├── package.json             ← exact dependency versions
-├── postcss.config.mjs
-├── tailwind.config.ts       ← the whole purple design system lives here
-├── tsconfig.json
-├── prisma/
-│   ├── schema.prisma        ← ALL 25 database models (the "single source of truth")
-│   └── migrations/          ← created by `prisma migrate dev` (committed to Git)
-└── src/
-    ├── app/
-    │   ├── layout.tsx       ← root layout: Inter font, metadata
-    │   ├── page.tsx         ← landing page (composes the sections below)
-    │   ├── globals.css      ← Tailwind + shared component classes
-    │   ├── icon.svg         ← favicon
-    │   └── api/
-    │       └── health/route.ts   ← GET /api/health (Phase 1 smoke test)
-    ├── components/
-    │   ├── ui/              ← reusable primitives
-    │   │   ├── Button.tsx
-    │   │   ├── Badge.tsx
-    │   │   └── SectionHeading.tsx
-    │   └── landing/         ← landing-page sections
-    │       ├── Navbar.tsx   (client component: scroll effect + mobile menu)
-    │       ├── Hero.tsx     (headline + AI roadmap mock)
-    │       ├── Stats.tsx
-    │       ├── Features.tsx
-    │       ├── HowItWorks.tsx
-    │       ├── RoadmapShowcase.tsx  (the signature 8-week Data Analyst example)
-    │       ├── Testimonials.tsx
-    │       ├── CTA.tsx
-    │       └── Footer.tsx
-    └── lib/
-        ├── prisma.ts        ← Prisma client singleton
-        └── utils.ts         ← cn() class helper
-```
-
-**Where to paste code when a later phase adds files:** always inside `src/`.
-API routes go in `src/app/api/<name>/route.ts`; pages in `src/app/<route>/page.tsx`;
-reusable components in `src/components/`.
-
----
-
-## 5. Run it (PowerShell, step by step)
-
-```powershell
-# 0. Get the code onto your PC (copy the skillloop folder, or git clone)
-cd skillloop
-
-# 1. Install dependencies (creates node_modules)
+# 3. go to the project and install dependencies
+cd C:\Users\<you>\Projects\skillloop
 npm install
 
-# 2. Configure environment
+# 4. create your environment file and edit DATABASE_URL inside it
 Copy-Item .env.example .env
 notepad .env
-#    → replace YOUR_POSTGRES_PASSWORD with the real postgres password
-#    → save & close
 
-# 3. Create tables in PostgreSQL (reads DATABASE_URL from .env)
+# 5. create the database (psql will prompt for the postgres password)
+psql -U postgres -c "CREATE DATABASE skillloop;"
+
+# 6. create the tables
 npx prisma migrate dev --name init
-#    → first run creates prisma/migrations/... — COMMIT THAT FOLDER TO GIT
 
-# 4. Start the dev server (auto-reload on every save)
+# 7. run it
 npm run dev
 ```
 
-Open **http://localhost:3000** — the landing page is live.
+Open <http://localhost:3000> → landing page.
+Open <http://localhost:3000/api/health> → `{"status":"ok","database":"connected", ...}`.
 
-Useful extra commands:
+Full step-by-step (including troubleshooting and testing procedures) is in
+**[docs/PHASE-1-GUIDE.md](docs/PHASE-1-GUIDE.md)**.
+
+---
+
+## Run with Docker
+
+The whole stack (Next.js + PostgreSQL) in one command — no local PostgreSQL needed:
 
 ```powershell
-npx prisma studio   # visual browser for your database (25 tables)
-npm run build       # production build (run before deploying)
-npm start           # serve the production build
+winget install --id Docker.DockerDesktop -e   # once
+cd C:\dev\skillloop
+docker compose up --build
+```
+
+→ app on <http://localhost:3000>, database on `localhost:5433`.
+Migrations are applied automatically inside the container on every boot (idempotent).
+
+The image is a 3-stage build (`deps → builder → runner`) using Next.js **standalone output**, a
+non-root user, a `HEALTHCHECK`, and a persistent named volume for PostgreSQL.
+Full guide, command cheat-sheet and troubleshooting: **[docs/DOCKER.md](docs/DOCKER.md)**.
+
+---
+
+## Available scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server with hot reload (port 3000) |
+| `npm run build` | Production build (type-checks + lints as part of the build) |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint over the whole project |
+| `npm run typecheck` | `tsc --noEmit` — strict type check without emitting files |
+| `npm run db:validate` | Validate `prisma/schema.prisma` |
+| `npm run db:format` | Format the Prisma schema |
+| `npm run db:generate` | Regenerate the Prisma Client |
+| `npm run db:migrate` | Create + apply a migration (`prisma migrate dev`) |
+| `npm run db:push` | Push schema without a migration (prototyping only) |
+| `npm run db:studio` | Open Prisma Studio (visual database browser) |
+
+---
+
+## Project structure
+
+```text
+skillloop/
+├── prisma/
+│   ├── schema.prisma              # 27 models, 17 enums, indexes & relations
+│   └── migrations/                # SQL migration history (committed)
+├── src/
+│   ├── app/
+│   │   ├── (marketing)/           # public route group — navbar + footer shell
+│   │   │   ├── layout.tsx
+│   │   │   └── page.tsx           # landing page composition
+│   │   ├── (auth)/                # focused route group for login/register
+│   │   │   ├── layout.tsx
+│   │   │   ├── login/page.tsx     # Phase 2 placeholder (labelled)
+│   │   │   └── register/page.tsx  # Phase 2 placeholder (labelled)
+│   │   ├── api/health/route.ts    # GET /api/health — DB connectivity
+│   │   ├── globals.css            # Tailwind layers + base/component styles
+│   │   ├── layout.tsx             # root layout: fonts, metadata, skip link
+│   │   ├── not-found.tsx          # 404
+│   │   ├── icon.svg               # favicon (auto-detected by Next.js)
+│   │   ├── robots.ts              # /robots.txt
+│   │   └── sitemap.ts             # /sitemap.xml
+│   ├── components/
+│   │   ├── ui/                    # design-system primitives (11 components)
+│   │   ├── layout/                # Navbar, Footer, PhasePlaceholder
+│   │   └── landing/               # 10 landing-page sections
+│   ├── lib/
+│   │   ├── prisma.ts              # Prisma singleton (hot-reload safe)
+│   │   ├── env.ts                 # server env validation (Zod)
+│   │   ├── site.ts                # brand + navigation config
+│   │   └── utils.ts               # cn(), formatNumber(), getInitials()
+│   └── types/index.ts             # shared TypeScript contracts
+├── docs/                          # Phase guide, architecture, database, testing
+├── tailwind.config.ts             # design tokens (colours, radii, shadows, animations)
+├── next.config.ts
+├── tsconfig.json                  # strict + "@/*" path alias
+└── eslint.config.mjs              # ESLint 9 flat config
 ```
 
 ---
 
-## 6. Testing procedures (Phase 1 checklist)
+## Design system
 
-Do these in order; every box should be ✅ before Phase 2:
+| Token | Value |
+| --- | --- |
+| Primary | `brand-600` `#7655E8` |
+| Secondary | `brand-700` `#6040D5` |
+| Backgrounds | white, `lavender-50` `#FBFAFF`, `lavender-100` `#F6F3FF` |
+| Text | `ink-900` `#1A1A2E` → `ink-400` `#9A9AB4` |
+| Radii | cards `rounded-3xl`, buttons `rounded-full` |
+| Shadows | `shadow-soft`, `shadow-card`, `shadow-lift`, `shadow-brand-glow` |
+| Fonts | Inter (body) + Plus Jakarta Sans (headings), self-hosted via `next/font` |
 
-**A. Landing page**
-- [ ] `http://localhost:3000` loads with the purple hero, no console errors (F12)
-- [ ] Navbar turns white + gains a shadow when you scroll
-- [ ] Nav links (Features / How it works / AI Roadmap / Testimonials) smooth-scroll
-- [ ] At 375 px width (F12 → device toolbar): hamburger icon opens/closes the menu
-- [ ] Hero, Stats, Features (6 cards), How it works (4 steps), Roadmap showcase,
-      Testimonials (3 quotes), CTA banner, and Footer all render
+Everything lives in `tailwind.config.ts`, so changing the brand purple once re-themes the product.
 
-**B. Database**
-- [ ] `npx prisma migrate dev --name init` completes and prints "Your database is now in sync"
-- [ ] `npx prisma studio` shows **25 tables** (User, Course, Lesson, Enrollment, …)
+---
 
-**C. Health API**
+## Database
+
+PostgreSQL + Prisma with a fully normalised schema: users & profiles, catalogue (categories,
+courses, lessons), learning (enrollments, lesson progress), assessment (quizzes, questions,
+options, attempts, answers, assignments, submissions), collaboration (study groups, members,
+messages), engagement (notifications, achievements), AI (roadmaps, milestones, conversations) and
+moderation (reports).
+
+See **[docs/DATABASE.md](docs/DATABASE.md)** for the ER diagram, relation rules and migration guide.
+
 ```powershell
-Invoke-RestMethod http://localhost:3000/api/health
+npx prisma migrate dev --name init   # create the tables
+npx prisma studio                   # browse them in a GUI
 ```
-- [ ] After the migration it returns `"database": "connected"`.
-      (Before the migration it returns `"disconnected"` — expected.)
-
-**D. Production check**
-- [ ] `npm run build` finishes with "Compiled successfully"
-- [ ] `npm start` → page still loads at http://localhost:3000
 
 ---
 
-## 7. Architecture decisions (explain these at your defense)
+## Documentation
 
-1. **App Router, not Pages Router** — files in `src/app` map 1:1 to URLs,
-   components can be server-side by default (faster, no hydration cost), and
-   API routes live next to the data they serve.
-2. **Design tokens in `tailwind.config.ts`** — the brand colors
-   (`primary-500 = #7655E8`, `primary-600 = #6040D5`) are defined **once**;
-   every component uses semantic names like `bg-primary-500`, so a rebrand or
-   dark mode later touches one file, not 50.
-3. **`src/lib/prisma.ts` singleton** — in dev mode Next.js re-imports modules on
-   every hot reload; without the `globalThis` guard you'd leak database
-   connections until PostgreSQL refuses new ones. This is Prisma's recommended
-   pattern for Next.js.
-4. **One normalized schema now, used by all future phases** — e.g.
-   `Enrollment @@unique([studentId, courseId])` makes double-enrollment
-   impossible at the *database* level, not just in code. Composite uniques like
-   `Lesson @@unique([courseId, order])` and `UserAchievement @@unique([userId, achievementId])`
-   enforce business rules without extra endpoints.
-5. **`/api/health`** — a tiny endpoint that proves the app *and* the database
-   are alive; it's what you demo in the first 30 seconds of the defense.
-6. **`.env` is git-ignored; `.env.example` is committed** — secrets (DB password,
-   and later `OPENAI_API_KEY`) never reach GitHub.
+| Document | Contents |
+| --- | --- |
+| [docs/PHASE-1-GUIDE.md](docs/PHASE-1-GUIDE.md) | Phase 1 delivery: install, structure, code walkthrough, run & test procedures, decisions |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System architecture, route groups, rendering strategy, security plan (mermaid diagrams) |
+| [docs/DATABASE.md](docs/DATABASE.md) | ER diagram, model reference, indexes, migration guide |
+| [docs/TESTING.md](docs/TESTING.md) | Phase 1 test report: automated + manual results, responsive matrix |
+| [docs/DOCKER.md](docs/DOCKER.md) | Docker: image design, compose stack, deployment, troubleshooting |
 
 ---
 
-## 8. Troubleshooting
+## Roadmap
 
-| Symptom | Fix |
-|---|---|
-| `npm`/`npx` blocked in PowerShell | `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` |
-| `password authentication failed for user "postgres"` | Your `.env` password ≠ your real PostgreSQL superuser password. Match them. |
-| `getaddrinfo ENOTFOUND localhost` or connection refused | PostgreSQL service isn't running: `services.msc` → start **postgresql-x64-16** |
-| Port 3000 already in use | `npm run dev -p 3001` |
-| `prisma migrate dev` says environment variable `DATABASE_URL` not found | `.env` must be in the **project root** (same folder as `package.json`), and restart the terminal |
-| Build fails mentioning `@prisma/client` | Run `npx prisma generate` once, then `npm run build` again |
-| Fonts fail to load (offline build) | Next.js downloads Inter at build time — check internet, or ask mentor to swap to a system font stack in `src/app/layout.tsx` |
+- **Phase 2** — Auth.js credentials provider, bcrypt hashing, roles, middleware-protected routes
+- **Phase 3** — three dashboards with a shared app shell (sidebar + topbar)
+- **Phase 4** — course CRUD, lesson player, enrollment, progress tracking, Cloudinary uploads
+- **Phase 5** — AI roadmap generation, learning assistant, quiz generator (server-side, rate-limited)
+- **Phase 6** — Socket.IO real-time chat, study groups, notifications
+- **Phase 7** — gamification, public portfolio, analytics
+- **Phase 8** — unit/integration/E2E tests, deployment, project report + diagrams
 
 ---
 
-## 9. Roadmap ahead
+## Author & licence
 
-| Phase | Modules |
-|---|---|
-| **2 — Authentication** | Auth.js + bcrypt, register/login, roles, protected routes |
-| **3 — Dashboards** | Student / Instructor / Admin dashboards + shared sidebar layout |
-| **4 — Course management** | Courses, lessons, enrollment, progress tracking |
-| **5 — AI** | Learning assistant, **personalized roadmap generator**, AI quiz generator |
-| **6 — Collaboration** | Socket.IO chat, study groups, projects, notifications, Cloudinary uploads |
-| **7 — Advanced** | Gamification, portfolios, analytics |
-| **8 — Testing & deployment** | Test suite, security pass, production deploy, diagrams & report |
-
-*Phase 2 starts only after every Phase 1 checklist item above is green.*
+Built as a **BCA final-year project**. Educational use; no production data is included.
+Screenshots in `docs/screenshots/` are of the actual running application.

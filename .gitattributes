@@ -1,0 +1,12 @@
+# Normalise line endings across Windows / macOS / Linux.
+# Shell scripts MUST stay LF, otherwise the Docker entrypoint fails with
+# "/usr/local/bin/docker-entrypoint.sh: not found" on Linux containers.
+* text=auto eol=lf
+
+*.sh        text eol=lf
+Dockerfile  text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.ps1       text eol=crlf
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
